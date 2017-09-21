@@ -1,6 +1,8 @@
 # Status
 
-I can not build stdlib.
+## problem 1
+
+I can not build swiftSwiftPrivate.dll.
 
 ```
 [10/24] Linking CXX shared library bin\swiftSwiftPrivate.dll
@@ -17,3 +19,11 @@ Related information.
 https://github.com/apple/swift/pull/5904
 
 > We get linker errors (unresolved external symbol _TMps16TextOutputStream) linking swiftPrivate.dll.
+
+## problem 2
+
+`swiftc.exe` put object into temporary directory.
+
+`C:\\Users\\omochi\\AppData\\Local\\Temp\\saa-b17929.o`
+
+And it does not emit object and library.
