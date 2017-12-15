@@ -16,9 +16,5 @@ SwiftSyntax が他のコメント文などと同様に、 lexTrivia 関数で BO
 
 Lexer 内部で BufferStart が参照されている箇所が他にもいくつかあるが、 バッファの先頭を意味している場合だけではなく、 ソースコードの先頭を意味している箇所がある。これらは BufferStart ではなく UTF8BOMEnd を参照するのが正しい。
 
-getStateForBeginningOfTokenLoc では改行かバッファ先頭までポインタを巻き戻すため、初回は BOM をスキップしていても、 BOM より左まで巻き戻ってしまう。この結果、コメントが AttachToNextToken モードの場合に、レストア前後でトークンのコメントが異なってしまう。
-
-
-
 
 
