@@ -16,5 +16,6 @@ SwiftSyntax が他のコメント文などと同様に、 lexTrivia 関数で BO
 
 Lexer 内部で BufferStart が参照されている箇所が他にもいくつかあるが、 バッファの先頭を意味している場合だけではなく、 ソースコードの先頭を意味している箇所がある。これらは BufferStart ではなく UTF8BOMEnd を参照するのが正しい。
 
+lexOperatorIdentifier では BOM があると isLeftBound が誤動作して、 prefix operator が infix operator となってしまう。
 
 
