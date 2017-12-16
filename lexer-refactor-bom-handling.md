@@ -47,11 +47,11 @@ A design is shown below.
 In text file, the beginning of text content is ordinary the beginning of file.
 But if there is a BOM, the end of BOM is.
 
-So to represent the beginning of text content, field `ContentStart` is added to `Lexer`.
+So to represent the beginning of text content, `ContentStart` field is added to `Lexer`.
 
 ## note
 
-Two bugs about BOM + shebang are at skipping logic in libParse and libSyntax both.
+Two bugs about BOM + shebang are at skipping logic in libParse and libSyntax(`Lexer::lexTrivia`) both.
 This PR only fix and add testcase for libParse.
 
 I think that libSyntax should not skip BOM and should keep it as LeadingTrivia.
