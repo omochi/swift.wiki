@@ -1,3 +1,9 @@
+デリファレンスを全部アクセサ経由に書き換えようとしたが、
+対応箇所的に厳しいし `char*` 系のユーティリティとの兼ね合いも厳しいので、
+`formToken` 巻き戻しを受け入れることにした。
+
+---
+
 Lexer には ArtificialBOM というフィールドがあって、
 これが 非 null のときにそこが BufferEnd とみなされるようになっているが、
 BufferEnd へのアクセスは依然として行われていて、
@@ -31,3 +37,31 @@ subLexer の終端と、 CodeCompletion マークの 258種類があることに
 CurPtr を参照する代わりにメソッドを呼び出すようにする。
 メソッドの内部では ArtificialBOM のチェックを行って、
 subLexer の終端では null 文字を返すようにする。
+
+---
+
+```
+
+TEST_F(LexerTest, SubLexerEndOverToken) {
+  const char *Source = "abcdef";
+  
+  LangOptions LangOpts;
+  SourceManager SourceMgr;
+  unsigned BufferID = SourceMgr.addMemBufferCopy(StringRef(Source));
+  
+  Lexer L(LangOpts, SourceMgr, BufferID, /*Diags=*/nullptr, /*InSILMode=*/false,
+          CommentRetentionMode::None, TriviaRetentionMode::WithoutTrivia,
+          0, 3);
+  
+  Token Tok;
+  
+  L.lex(Tok);
+  ASSERT_EQ(Tok.getKind(), tok::identifier);
+  ASSERT_EQ(Tok.getText(), "abc");
+  ASSERT_EQ(Tok.getLoc(), SourceMgr.getLocForOffset(BufferID, 0));
+  
+  L.lex(Tok);
+  ASSERT_EQ(Tok.getKind(), tok::eof);
+  ASSERT_EQ(Tok.getLoc(), SourceMgr.getLocForOffset(BufferID, 3));
+}
+```
