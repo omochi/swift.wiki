@@ -34,6 +34,29 @@ SwiftSyntax の BOM 保持は別 PR にする
 メモ
 
 ```
+  NextToken.setAtStartOfLine(CurPtr == BufferStart);
+
+  // Remember where we started so that we can find the comment range.
+  if (CurPtr == BufferStart) {
+    // AttachToNextToken mode does not take BOM as comment.
+    LastCommentBlockStart = ContentStart;
+  } else {
+    LastCommentBlockStart = CurPtr;
+  }
+  SeenComment = false;
+
+Restart:
+  lexTrivia(LeadingTrivia, /* IsForTrailingTrivia */ false);
+
+  // This BOM eating is also performed in lexTrivia.
+  // But this is no problem to do it twice.
+  if (CurPtr == BufferStart) {
+    // skip UTF-8 BOM
+    CurPtr = ContentStart;
+  }
+```
+
+```
 
 TEST_F(LexerTest, ContentStartHashbangSkipTrivia) {
   using namespace swift::syntax;
