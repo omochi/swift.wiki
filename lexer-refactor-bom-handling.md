@@ -19,16 +19,22 @@ BOM があるテキストファイルにおいては、 BOM の終わりがテ�
 BOM がある場合には BOM 文字の終わりがテキストコンテンツの先頭となる。
 これをあらわすために、 TextContentStart というフィールドを追加する。
 
+補足
+
+BOM + shebang のバグは、 libParse と libSyntax の shebang スキップロジックの両方に存在する。
+この PR では libParse のみを修正する。
+
+私は libSyntax については、将来的に BOM を LeadingTrivia として保持するべきと考えているが、
+これを考慮すると変更が大きくなるので、これは別の PR として後日提出する予定である。
+
+
+
 ところで、 SwiftSyntax は、将来的に BOM を LeadingTrivia として保持するべきだろう。
 ソースファイル編集においては、 BOM の保存や削除なども制御できるべきだからだ。
 SwiftSyntax が他のコメント文などと同様に、 BOM を取り扱うためには、 lexTrivia の突入時点で CurPtr が BOM より手前をさしていなければならない。
 そこで、 BOM を読み飛ばす処理は、コンストラクタから lexImpl に移動する。
 ただし、ファイル冒頭に BOM があるかどうかは、 Lexer の状態と関係なく静的な事実であるので、
 これまでどおりコンストラクタで読み取ればよい。
-
-
-
-
 
 SwiftSyntax の BOM 保持は別 PR にする
 メモ
