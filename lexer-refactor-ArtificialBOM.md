@@ -10,5 +10,13 @@ subLexerはその範囲を超えた先の文字を含むトークンを作り出
 Lexer 単体の挙動としてみるとバグだと思う。
 
 ArtificialBOM は subLexer を作るときの切り詰めの目的なので、
-通常の一貫して終了ポイントを扱うようにすれば、
-切り戻しも不要になる。
+バッファの終端の扱いと、 subLexer の終端の取り扱いが共通のコードで書ければシンプルになるし、
+eofトークンへの切り戻しロジックは不要になる。
+
+また他に Lexer には CodeCompletion を表す null 文字がある。
+よって Lexer が読み取る char には、 0x00-FF に加えて、
+subLexer の終端と、 CodeCompletion マークの 258種類があることになる。
+そこでこれを LexerCharacter と型付けして、
+CurPtr を参照する代わりにメソッドを呼び出すようにする。
+メソッドの内部では ArtificialBOM のチェックを行って、
+subLexer の終端では null 文字を返すようにする。
