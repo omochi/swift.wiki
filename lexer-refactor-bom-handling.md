@@ -27,3 +27,57 @@ SwiftSyntax が他のコメント文などと同様に、 BOM を取り扱うた
 これまでどおりコンストラクタで読み取ればよい。
 
 
+
+
+
+SwiftSyntax の BOM 保持は別 PR にする
+メモ
+
+```
+
+TEST_F(LexerTest, ContentStartHashbangSkipTrivia) {
+  using namespace swift::syntax;
+  
+  const char *Source = "#!/usr/bin/swift\naaa";
+  
+  LangOptions LangOpts;
+  SourceManager SourceMgr;
+  unsigned BufferID = SourceMgr.addMemBufferCopy(StringRef(Source));
+  
+  Lexer L(LangOpts, SourceMgr, BufferID, /*Diags=*/nullptr, /*InSILMode=*/false,
+          CommentRetentionMode::AttachToNextToken, TriviaRetentionMode::WithTrivia);
+  
+  Token Tok;
+  Trivia LeadingTrivia, TrailingTrivia;
+  
+  L.lex(Tok, LeadingTrivia, TrailingTrivia);
+  ASSERT_EQ(LeadingTrivia,
+            (Trivia{{ TriviaPiece::garbageText("#!/usr/bin/swift"),
+                      TriviaPiece::newlines(1) }}));
+  ASSERT_EQ(Tok.getKind(), tok::identifier);
+  ASSERT_EQ(Tok.getText(), "aaa");
+}
+
+TEST_F(LexerTest, ContentStartHashbangSkipTriviaUTF8BOM) {
+  using namespace swift::syntax;
+  
+  const char *Source = "\xEF\xBB\xBF" "#!/usr/bin/swift\naaa";
+  
+  LangOptions LangOpts;
+  SourceManager SourceMgr;
+  unsigned BufferID = SourceMgr.addMemBufferCopy(StringRef(Source));
+  
+  Lexer L(LangOpts, SourceMgr, BufferID, /*Diags=*/nullptr, /*InSILMode=*/false,
+          CommentRetentionMode::AttachToNextToken, TriviaRetentionMode::WithTrivia);
+  
+  Token Tok;
+  Trivia LeadingTrivia, TrailingTrivia;
+  
+  L.lex(Tok, LeadingTrivia, TrailingTrivia);
+  ASSERT_EQ(LeadingTrivia,
+            (Trivia{{ TriviaPiece::garbageText("\xEF\xBB\xBF" "#!/usr/bin/swift"),
+                      TriviaPiece::newlines(1) }}));
+  ASSERT_EQ(Tok.getKind(), tok::identifier);
+  ASSERT_EQ(Tok.getText(), "aaa");
+}
+```
