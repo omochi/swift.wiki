@@ -27,6 +27,38 @@ BOM + shebang のバグは、 libParse と libSyntax の shebang スキップロ
 私は libSyntax については、将来的に BOM を LeadingTrivia として保持するべきと考えているが、
 これを考慮すると変更が大きくなるので、これは別の PR として後日提出する予定である。
 
+---
+
+Current `Lexer` has a function to skip UTF-8 BOM.
+But its behavior has some bugs.
+
+- It skips shebang at the beginning of file, but does not with BOM.
+- A token should be prefix operator at the beginning of file, but is become infix operator with BOM.
+- It skips conflict marker, but does not with BOM.
+- A token at the beginning of file should be `isAtStartOfLine`, but is not with BOM.
+
+All these bugs are come from implementation of `Lexer` that `BufferStart` is regarded as the beginning of source code even if BOM was skipped.
+In text file with BOM, the end of BOM should be regarded as the beginnig of text content.
+
+This PR fix these issues.
+
+A design is shown below.
+
+In text file, the beginning of text content is ordinary the beginning of file.
+But if there is a BOM, the end of BOM is.
+
+So to represent the beginning of text content, field `ContentStart` is added to `Lexer`.
+
+## note
+
+Two bugs about BOM + shebang are at skipping logic in libParse and libSyntax both.
+This PR only fix and add testcase for libParse.
+
+I think that libSyntax should not skip BOM and should keep it as LeadingTrivia.
+But to implement this idea needs more changes,
+So I plan to submit it as another PR in future.
+
+---
 
 
 ところで、 SwiftSyntax は、将来的に BOM を LeadingTrivia として保持するべきだろう。
