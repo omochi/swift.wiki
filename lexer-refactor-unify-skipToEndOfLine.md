@@ -8,3 +8,16 @@
 `skipSlashSlashComment` と `skipHashbang` を再利用していない。
 そこで `EatNewline` 引数をこれらの関数にも適用して、
 `lexTrivia` から共通利用する。
+
+--
+
+`Lexer` has two similar ones which are `skipToEndOfLine` and `skipUpToEndOfLine`.
+This PR unify them.
+
+The only difference in them are that 
+it will stop at which before or after of newline hit,
+so add `EatNewline` parameter to function to control this.
+
+And because of behavior about newline reason,
+`lexTrivia` does not reuse `skipSlashSlashComment` and `skipHashbang`.
+So add `EatNewline` to them, use in common from `lexTrivia`
