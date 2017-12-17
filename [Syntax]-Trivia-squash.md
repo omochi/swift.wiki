@@ -11,5 +11,5 @@ Lexerの実装をシンプルにすることができる。
 改行コードを LF, CR, CRLF の3種類に区別する際にも、
 コードがシンプルに保てるだろう。
 
-このPRではこの機能をTriviaに`try_squash`メソッドと`push_back_or_try_squash`メソッドとして追加する。
+このPRではこの機能をTriviaに`push_back_or_squash`メソッドとして追加する。
 また、Lexerで`TriviaList`を使っているが、これを`Trivia`に置き換えることで、これを利用する。
