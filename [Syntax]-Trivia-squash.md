@@ -1,3 +1,5 @@
+
+
 libSyntaxのTriviaはTriviaPiece によってRun Length Encodingによってデータを保持する。
 そのためLexerでは記号の連続する数を調べてからTriviaPieceを生成している。
 
@@ -13,3 +15,12 @@ Lexerの実装をシンプルにすることができる。
 
 このPRではこの機能をTriviaに`push_back_or_squash`メソッドとして追加する。
 また、Lexerで`TriviaList`を使っているが、これを`Trivia`に置き換えることで、これを利用する。
+
+OwnedStringは文字列バッファを参照している場合と自身でヒープ上にメモリを持っている場合がある。
+TriviaPieceを連結する際に、それらの内部のOwnedStringが同じメモリ上の連続した領域を指している場合、
+長さを増やしたOwnedStringを作るほうが効率的である。
+現状のLexerは結果的にそのようなTriviaPieceオブジェクトを構築するようにもなっている。
+
+そこで、`trySquash` には
+
+いや、 garbageText は連結しないというのでも良いか。
