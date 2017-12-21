@@ -10,6 +10,7 @@ TriviaにappendOrSquashメソッドを追加した。
 
 そして、Lexerで保持しているLeadingTriviaとTrailingTriviaの型を、
 TriivaListからTriviaに変更した。
+
 ---
 
 This PR add CRLF support to libSyntax.
