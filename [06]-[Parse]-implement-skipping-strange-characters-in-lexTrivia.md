@@ -22,6 +22,7 @@ round-trip-lexモードにおいて、引数で渡してるDiagが本体処理�
 
 tokenizeWithTriviaでespacedIdentifierの場合に前後のtriviaにbacktickを付け足してるけど・・・これは・・・
 
+```
 tokenize
 
 LangOptions
@@ -79,5 +80,5 @@ ResetTokens は無い
 
 isEscapedIdentifierの場合にbacktickをTirviaに挟む
 string literal の展開はやってない
-
+```
 
