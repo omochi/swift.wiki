@@ -19,3 +19,5 @@ round-trip-lexモードにおいて、引数で渡してるDiagが本体処理�
 
 さらにその根っこに`swift::tokenizeWithTrivia`があるのだが、
 これを`swift::tokenize`と統合したい、というTODOがあった。
+
+tokenizeWithTriviaでespacedIdentifierの場合に前後のtriviaにbacktickを付け足してるけど・・・これは・・・
