@@ -21,3 +21,63 @@ round-trip-lexモードにおいて、引数で渡してるDiagが本体処理�
 これを`swift::tokenize`と統合したい、というTODOがあった。
 
 tokenizeWithTriviaでespacedIdentifierの場合に前後のtriviaにbacktickを付け足してるけど・・・これは・・・
+
+tokenize
+
+LangOptions
+SourceManager
+BufferID
+Offset
+EndOffset
+KeepComments
+TokenizeInterpolatedString
+SplitTokens
+-> std::vector<Token>
+
+KeepComments -> ReturnAsTokensのこと。falseはAttachToNextToken。
+
+TokComp: 場所でソート
+ResetTokens: 場所で見たトークのSet
+SplitTokensを全部突っ込む。
+
+Lexer.lexでループして、
+Tokensに収集
+tok::eofに到達したらeofを削除してreturn
+
+ResetTokens.findでヒットしたら
+そのリセットトークンで上書き
+リセットトークンの末尾位置からトークン開始位置まで戻して
+そこでrestoreState
+
+getStateForBeginningOfTokenLocは改行直前もしくは
+他のトークンにぶつかるところまで巻き戻す。
+
+string literal が採取された時は、
+TokenizeInterpolatedStringフラグを見る。
+
+trueの場合、トークンを剥がして
+getStringPartTokensにかける。
+getStringPartTokensでは文字列トークンを分解した上で、
+式展開があればまたもやtokenizeで再帰的に処理する。
+
+このときBufferは再利用されてオフセットでうまいことやる。
+
+
+tokenizeWithTrivia
+
+LangOptions
+SourceManager
+BufferID
+Offset
+EndOffset
+-> std::vector<std::pair<
+	RC<RawTokenSyntax>,
+	AbsolutePosition>>
+
+CommentはAttachToNextToken
+ResetTokens は無い
+
+isEscapedIdentifierの場合にbacktickをTirviaに挟む
+string literal の展開はやってない
+
+
